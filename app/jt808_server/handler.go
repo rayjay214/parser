@@ -98,7 +98,7 @@ func handle0002(session *jt808_base.Session, message *jt808.Message) {
 			info["satellite"] = ext.(*extra.Extra_0x31).Value()
 		case extra.Extra_0xf0{}.ID():
 			log.Infof("voltage is %v", ext.(*extra.Extra_0xf0).Value())
-			info["voltage"] = fmt.Sprintf("%.2fV", float32(ext.(*extra.Extra_0xf0).Value().(uint16)/100))
+			info["voltage"] = fmt.Sprintf("%.2fV", float32(ext.(*extra.Extra_0xf0).Value().(uint16))/100)
 		case extra.Extra_0xf5{}.ID():
 			info["gprs_type"] = ext.(*extra.Extra_0xf5).Value()
 		case extra.Extra_0xe5{}.ID():
@@ -239,7 +239,7 @@ func handleLocation(imei uint64, entity *jt808.T808_0x0200, protocol int) {
 			}
 		case extra.Extra_0xf0{}.ID():
 			log.Infof("voltage is %v", ext.(*extra.Extra_0xf0).Value())
-			info["voltage"] = fmt.Sprintf("%.2fV", float32(ext.(*extra.Extra_0xf0).Value().(uint16)/100))
+			info["voltage"] = fmt.Sprintf("%.2fV", float32(ext.(*extra.Extra_0xf0).Value().(uint16))/100)
 		case extra.Extra_0xf5{}.ID():
 			info["gprs_type"] = ext.(*extra.Extra_0xf5).Value()
 		case extra.Extra_0xe5{}.ID():
