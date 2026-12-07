@@ -830,6 +830,37 @@ func handle0001(session *jt808_base.Session, message *jt808.Message) {
 	entity := message.Body.(*jt808.T808_0x0001)
 	log.Infof("%v handle 0001 %v", session.ID(), entity)
 
+	if session.Protocol == 10 && entity.Result == jt808.T808_0x8001ResultSuccess {
+		switch entity.ReplyMsgID {
+		case uint16(jt808.MsgT808_0x8135):
+			// 设备已回复休眠命令，设置离线状态
+			info := map[string]interface{}{
+				"state": "1",
+			}
+			if err := storage.SetRunInfo(session.ID(), info); err != nil {
+				log.Warnf("%v update offline state failed %v", session.ID(), err)
+			}
+
+			key := fmt.Sprintf("fakeoff_%v", session.ID())
+			storage.Rdb.HSet(context.Background(), key, map[string]interface{}{
+				"fake_heartbeat": 1,
+			}).Result()
+			storage.Rdb.Expire(context.Background(), key, 600*time.Second).Result()
+
+			log.Warnf("%v device set offline", session.ID())
+		case uint16(jt808.MsgT808_0x8145):
+			// 设备已回复唤醒命令，设置在线状态
+			info := map[string]interface{}{
+				"state": "2",
+			}
+			if err := storage.SetRunInfo(session.ID(), info); err != nil {
+				log.Warnf("%v update offline state failed %v", session.ID(), err)
+			}
+			log.Warnf("%v device set offline", session.ID())
+			storage.Rdb.Del(context.Background(), fmt.Sprintf("fakeoff_%v", session.ID()))
+		}
+	}
+
 	if session.Protocol == 5 && entity.ReplyMsgID == uint16(jt808.MsgT808_0x8300) {
 		return
 	}
