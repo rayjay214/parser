@@ -286,13 +286,6 @@ func (s *deviceService) HandelSleep(ctx context.Context, req *proto.HandelSleepR
 	}
 
 	if req.Protocol == "10" {
-		info := map[string]interface{}{
-			"state": "1",
-		}
-		if err := storage.SetRunInfo(req.Imei, info); err != nil {
-			log.Warnf("%v update offline state failed %v", req.Imei, err)
-		}
-
 		key := fmt.Sprintf("fakeoff_%v", req.Imei)
 		storage.Rdb.HSet(context.Background(), key, map[string]interface{}{
 			"fake_heartbeat": 1,
@@ -323,12 +316,6 @@ func (s *deviceService) HandelWake(ctx context.Context, req *proto.HandelWakeReq
 	}
 
 	if req.Protocol == "10" {
-		info := map[string]interface{}{
-			"state": "2",
-		}
-		if err := storage.SetRunInfo(req.Imei, info); err != nil {
-			log.Warnf("%v update offline state failed %v", req.Imei, err)
-		}
 		log.Warnf("%v device set offline", req.Imei)
 		storage.Rdb.Del(context.Background(), fmt.Sprintf("fakeoff_%v", session.ID()))
 	}
